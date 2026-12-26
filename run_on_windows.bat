@@ -7,5 +7,6 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+where py >nul 2>nul && (py -3 day_bot.py) || (python day_bot.py)
 start "" "docs\index.html"
 pause

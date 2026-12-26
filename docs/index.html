@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Paper bot</title>
+<title>Paper bots</title>
 <style>
-:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--bot:#257de0;--hold:#f47230;--up:#006c10;--down:#b52a2b}
-@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--bot:#338ced;--hold:#e76624;--up:#53c556;--down:#f08080}}
+:root{color-scheme:light dark;--page:#f9f9f9;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--bot:#257de0;--hold:#f47230;--day:#00b894;--up:#006c10;--down:#b52a2b}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--bot:#338ced;--hold:#e76624;--day:#00a888;--up:#53c556;--down:#f08080}}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:960px;margin:auto;padding:32px 20px 56px}h1{font-size:20px;margin:0}h2{font-size:17px;margin:0 0 4px}
 p{margin:0}.sub{color:var(--ink2);font-size:14px}section{background:var(--card);border-radius:10px;padding:20px;margin-top:16px}
@@ -15,36 +15,43 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16p
 #tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--axis);border-radius:6px;padding:6px 10px;font-size:13px;white-space:nowrap}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--ink2);text-align:left}th,td{padding:8px 14px 8px 0;border-bottom:1px solid var(--grid);white-space:nowrap}.n{text-align:right}
 .up{color:var(--up)}.down{color:var(--down)}summary{cursor:pointer;font-size:14px;margin-top:12px}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:16px}.vs section{margin:0}.vs .big{font-size:36px;margin:4px 0}.key{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
 </style></head><body><main>
-<h1>Bitcoin paper bot</h1><p class="sub">Fake money only. Times are Malaysian time.</p>
+<h1>Bitcoin paper bots</h1><p class="sub">Fake money only. Times are Malaysian time.</p>
 <div id="app"><section>The bot hasn't run yet. After its first run, your balance appears here.</section></div>
-</main><script src="data.js"></script><script>
+</main><script src="data.js"></script><script src="day.js"></script><script>
 (()=>{const d=window.BOT;if(!d)return;const $=(h)=>{document.getElementById('app').innerHTML=h};
 const rm=x=>(x<0?'−':'')+'RM'+Math.abs(x).toFixed(2),pc=x=>(Math.abs(x)<.05?'':x>0?'+':'−')+Math.abs(x).toFixed(1)+'%',usd=x=>'$'+Math.round(x).toLocaleString('en');
 const o={timeZone:'Asia/Kuala_Lumpur'},day=t=>new Date(t*1e3).toLocaleDateString('en-GB',{...o,day:'numeric',month:'short',year:'numeric'}),when=t=>new Date(t*1e3).toLocaleString('en-GB',{...o,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const ret=100*(d.balance/d.start-1),hret=100*(d.hold/d.start-1),cls=x=>x>=0?'up':'down';
-const E=d.equity.concat([[d.updated,d.balance,d.hold]]);
+const y=window.DAY,yret=y?100*(y.balance/d.start-1):0;let yi=0,yv=d.start;const Y=y?y.equity:[];
+const E=d.equity.map(e=>{while(yi<Y.length&&Y[yi][0]<=e[0])yv=Y[yi++][1];return[...e,yv]}).concat([[d.updated,d.balance,d.hold,y?y.balance:0]]);
 let pk=d.start,dd=0;for(const e of E){pk=Math.max(pk,e[1]);dd=Math.min(dd,100*(e[1]/pk-1))}
-const T=d.trades,win=T.filter(t=>t.profit>0).length,days=Math.floor((d.updated-d.started)/86400);
+const T=d.trades,won=t=>t.length?`${t.filter(x=>x.profit>0).length} of ${t.length}`:'None yet',days=Math.floor((d.updated-d.started)/86400);
 const old=(Date.now()/1e3-d.updated)/3600,gap=100*(d.fast/d.slow-1);
-const pos=d.buy?`<h2>Holding Bitcoin</h2><p>Bought ${when(d.buy.time)} at ${usd(d.buy.price)} with ${rm(d.buy.spent)}. Price is now ${usd(d.price)}. It sells if a 4-hour candle closes at or below ${usd(d.buy.price*(1-d.stop))}, or if the trend turns down.</p>`
-:`<h2>In cash, waiting</h2><p>Bitcoin is ${usd(d.price)}. ${gap>0?'The trend is already up, but the bot only buys at a fresh crossing, so it waits for the next one.':'The trend is down, so staying out is the correct move under the rules.'}</p>`;
+const tbl=T=>`<div class="scroll"><table><tr><th>Bought</th><th class="n">Price</th><th>Sold</th><th class="n">Price</th><th class="n">Result</th><th>Why it sold</th></tr>${T.slice().reverse().map(t=>`<tr><td>${when(t.buy_time)}</td><td class="n">${usd(t.buy_price)}</td><td>${when(t.sell_time)}</td><td class="n">${usd(t.sell_price)}</td><td class="n ${cls(t.profit)}">${t.profit>0?'+':''}${rm(t.profit)}</td><td>${t.reason}</td></tr>`).join('')}</table></div>`;
+const pos=d.buy?`<h2>Trend bot: holding Bitcoin</h2><p>Bought ${when(d.buy.time)} at ${usd(d.buy.price)} with ${rm(d.buy.spent)}. Price is now ${usd(d.price)}. It sells if a 4-hour candle closes at or below ${usd(d.buy.price*(1-d.stop))}, or if the trend turns down.</p>`
+:`<h2>Trend bot: in cash, waiting</h2><p>Bitcoin is ${usd(d.price)}. ${gap>0?'The trend is already up, but the bot only buys at a fresh crossing, so it waits for the next one.':'The trend is down, so staying out is the correct move under the rules.'}</p>`;
 $(`${old>9?`<div class="warn">Last update was ${Math.floor(old)} hours ago. Run the bot again, or check the Actions tab on GitHub.</div>`:''}
-<div class="big">${rm(d.balance)}</div><p><span class="${cls(ret)}">${pc(ret)}</span> since ${day(d.started)}, after fees. Just holding would be ${rm(d.hold)} (${pc(hret)}).</p>
+<div class="vs"><section><h2><i class="key" style="background:var(--bot)"></i>Trend bot</h2><div class="big">${rm(d.balance)}</div><p><span class="${cls(ret)}">${pc(ret)}</span></p><p class="sub">${T.length} finished trades, ${rm(d.fees)} in fees</p></section>
+${y?`<section><h2><i class="key" style="background:var(--day)"></i>Day bot</h2><div class="big">${rm(y.balance)}</div><p><span class="${cls(yret)}">${pc(yret)}</span></p><p class="sub">${y.trades.length} finished trades, ${rm(y.fees)} in fees</p></section>`:''}
+<section><h2><i class="key" style="background:var(--hold)"></i>Just holding</h2><div class="big">${rm(d.hold)}</div><p><span class="${cls(hret)}">${pc(hret)}</span></p><p class="sub">Bought once on ${day(d.started)}</p></section></div>
 <section>${pos}<p class="sub">20-candle average ${usd(d.fast)}, 200-candle average ${usd(d.slow)}</p></section>
-<section><h2>Balance over time (RM)</h2><div class="legend"><span><i style="background:var(--bot)"></i>Bot</span><span><i style="background:var(--hold)"></i>Buy and hold</span></div><div id="plot"></div>
-<details><summary>Show the numbers</summary><div class="scroll"><table><tr><th>Date</th><th class="n">Bot</th><th class="n">Buy and hold</th></tr>${E.filter((e,i)=>i==E.length-1||day(e[0])!=day(E[i+1][0])).slice(-60).reverse().map(e=>`<tr><td>${day(e[0])}</td><td class="n">${rm(e[1])}</td><td class="n">${rm(e[2])}</td></tr>`).join('')}</table></div></details></section>
-<section><dl><div><dt>Worst drop</dt><dd>${pc(dd)}</dd></div><div><dt>Trades won</dt><dd>${T.length?`${win} of ${T.length}`:'None yet'}</dd></div><div><dt>Fees paid</dt><dd>${rm(d.fees)}</dd></div><div><dt>Days running</dt><dd>${days}${days<182?' of 182':', review due'}</dd></div></dl></section>
-<section><h2>Finished trades</h2>${T.length?`<div class="scroll"><table><tr><th>Bought</th><th class="n">Price</th><th>Sold</th><th class="n">Price</th><th class="n">Result</th><th>Why it sold</th></tr>${T.slice().reverse().map(t=>`<tr><td>${when(t.buy_time)}</td><td class="n">${usd(t.buy_price)}</td><td>${when(t.sell_time)}</td><td class="n">${usd(t.sell_price)}</td><td class="n ${cls(t.profit)}">${t.profit>0?'+':''}${rm(t.profit)}</td><td>${t.reason}</td></tr>`).join('')}</table></div>`:'<p>None yet. In past data the bot made about 7 to 10 trades a year, so weeks without one are normal.</p>'}</section>
+${y?`<section><h2>Day bot: ${y.buy?'holding Bitcoin':'in cash, waiting'}</h2><p>${y.buy?`Bought ${when(y.buy.time)} at ${usd(y.buy.price)} with ${rm(y.buy.spent)}. It sells at 8am, or sooner if an hourly candle closes at or below ${usd(y.buy.price*(1-y.stop))}.`:'It checks at 5pm every day and buys if Bitcoin is higher than 6 hours earlier. It sells by 8am the next morning.'}</p><p class="sub">Updates arrive every 4 hours, so its trades appear here a little late.</p></section>`:''}
+<section><h2>Balance over time (RM)</h2><div class="legend"><span><i style="background:var(--bot)"></i>Trend bot</span>${y?`<span><i style="background:var(--day)"></i>Day bot</span>`:''}<span><i style="background:var(--hold)"></i>Buy and hold</span></div><div id="plot"></div>
+<details><summary>Show the numbers</summary><div class="scroll"><table><tr><th>Date</th><th class="n">Trend bot</th>${y?'<th class="n">Day bot</th>':''}<th class="n">Buy and hold</th></tr>${E.filter((e,i)=>i==E.length-1||day(e[0])!=day(E[i+1][0])).slice(-60).reverse().map(e=>`<tr><td>${day(e[0])}</td><td class="n">${rm(e[1])}</td>${y?`<td class="n">${rm(e[3])}</td>`:''}<td class="n">${rm(e[2])}</td></tr>`).join('')}</table></div></details></section>
+<section><h2>Side by side</h2><div class="scroll"><table><tr><th></th><th class="n">Trend bot</th>${y?'<th class="n">Day bot</th>':''}</tr>${[['Trades won',won(T),y&&won(y.trades)],['Fees paid',rm(d.fees),y&&rm(y.fees)],['Worst drop',pc(dd),y&&pc(y.drop)],['Days running',days,y&&Math.floor((y.updated-y.started)/86400)]].map(v=>`<tr><td>${v[0]}</td><td class="n">${v[1]}</td>${y?`<td class="n">${v[2]}</td>`:''}</tr>`).join('')}</table></div><p class="sub" style="margin-top:10px">${days<182?`Review due after 182 days.`:'The 6-month review is due.'}</p></section>
+<section><h2>Trend bot trades</h2>${T.length?tbl(T):'<p>None yet. In past data the bot made about 7 to 10 trades a year, so weeks without one are normal.</p>'}</section>
+${y?`<section><h2>Day bot trades</h2>${y.trades.length?tbl(y.trades.slice(-20))+(y.trades.length>20?`<p class="sub">Latest 20 of ${y.trades.length}.</p>`:''):'<p>None yet. In past data it traded about every other day.</p>'}</section>`:''}
 <p class="sub" style="margin-top:16px">Updated ${when(d.updated)} using ${d.source} prices.</p>`);
-const P=document.getElementById('plot');function draw(){if(E.length<4){P.innerHTML='<p class="sub">The chart starts once the bot has a few updates, within a day.</p>';return}const W=P.clientWidth,H=280,l=46,r=8,t=10,b=26,x0=E[0][0],x1=Math.max(E[E.length-1][0],x0+1),v=E.flatMap(e=>[e[1],e[2]]).concat(d.start);
+const P=document.getElementById('plot');function draw(){if(E.length<4){P.innerHTML='<p class="sub">The chart starts once the bot has a few updates, within a day.</p>';return}const W=P.clientWidth,H=280,l=46,r=8,t=10,b=26,x0=E[0][0],x1=Math.max(E[E.length-1][0],x0+1),v=E.flatMap(e=>y?[e[1],e[2],e[3]]:[e[1],e[2]]).concat(d.start);
 let lo=Math.min(...v),hi=Math.max(...v),pad=Math.max((hi-lo)*.08,1);lo-=pad;hi+=pad;const raw=(hi-lo)/4,m=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].find(k=>k*m>=raw)*m;
 const X=q=>l+(W-l-r)*(q-x0)/(x1-x0),Y=q=>t+(H-t-b)*(hi-q)/(hi-lo);let g='';for(let y=Math.ceil(lo/st)*st;y<=hi;y+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--grid)"/><text x="${l-8}" y="${Y(y)+4}" text-anchor="end">${+y.toFixed(2)}</text>`;
 const n=W<500?2:4;if(x1-x0>86400*n)for(let i=0;i<=n;i++){const q=x0+(x1-x0)*i/n;g+=`<text x="${X(q)}" y="${H-6}" text-anchor="${i==0?'start':i==n?'end':'middle'}">${new Date(q*1e3).toLocaleDateString('en-GB',{...o,day:'numeric',month:'short'})}</text>`}
 const L=(k,c)=>`<path d="${E.map((e,i)=>(i?'L':'M')+X(e[0]).toFixed(1)+' '+Y(e[k]).toFixed(1)).join('')}" fill="none" stroke="var(--${c})" stroke-width="2" stroke-linejoin="round"/>`;
-P.innerHTML=`<svg role="img" aria-label="Bot balance compared with buying and holding, in ringgit">${g}${L(2,'hold')}${L(1,'bot')}<g id="c"></g></svg><div id="tip" hidden></div>`;
+P.innerHTML=`<svg role="img" aria-label="Bot balance compared with buying and holding, in ringgit">${g}${L(2,'hold')}${y?L(3,'day'):''}${L(1,'bot')}<g id="c"></g></svg><div id="tip" hidden></div>`;
 const tip=document.getElementById('tip'),c=document.getElementById('c');P.onpointermove=ev=>{const mx=ev.clientX-P.getBoundingClientRect().left,q=x0+(mx-l)/(W-l-r)*(x1-x0);let e=E.reduce((a,z)=>Math.abs(z[0]-q)<Math.abs(a[0]-q)?z:a);const x=X(e[0]);
-c.innerHTML=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-b}" stroke="var(--axis)"/>`+[[1,'bot'],[2,'hold']].map(([k,z])=>`<circle cx="${x}" cy="${Y(e[k])}" r="4" fill="var(--${z})" stroke="var(--card)" stroke-width="2"/>`).join('');
-tip.innerHTML=`${when(e[0])}<br>Bot <b>${rm(e[1])}</b><br>Hold <b>${rm(e[2])}</b>`;tip.hidden=false;tip.style.left=Math.max(0,x>W/2?x-tip.offsetWidth-12:x+12)+'px'};P.onpointerleave=()=>{tip.hidden=true;c.innerHTML=''}}
+c.innerHTML=`<line x1="${x}" x2="${x}" y1="${t}" y2="${H-b}" stroke="var(--axis)"/>`+[[1,'bot'],[2,'hold'],...(y?[[3,'day']]:[])].map(([k,z])=>`<circle cx="${x}" cy="${Y(e[k])}" r="4" fill="var(--${z})" stroke="var(--card)" stroke-width="2"/>`).join('');
+tip.innerHTML=`${when(e[0])}<br>Trend <b>${rm(e[1])}</b>${y?`<br>Day <b>${rm(e[3])}</b>`:''}<br>Hold <b>${rm(e[2])}</b>`;tip.hidden=false;tip.style.left=Math.max(0,x>W/2?x-tip.offsetWidth-12:x+12)+'px'};P.onpointerleave=()=>{tip.hidden=true;c.innerHTML=''}}
 draw();addEventListener('resize',draw)})();
 </script></body></html>

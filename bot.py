@@ -46,31 +46,31 @@ FEEDS = {
 }
 
 
-def check(candles, now):
+def check(candles, now, step=STEP, need=SLOW):
     """Reject bad data. Returns (finished candles, candle in progress or None)."""
     c = sorted(candles)
-    if len(c) < SLOW + 2:
+    if len(c) < need + 2:
         raise BotError("only %d candles" % len(c))
     for i, (t, o, k) in enumerate(c):
-        if t % STEP or not (math.isfinite(o) and math.isfinite(k) and o > 0 and k > 0):
+        if t % step or not (math.isfinite(o) and math.isfinite(k) and o > 0 and k > 0):
             raise BotError("bad candle at %d" % t)
-        if i and t - c[i - 1][0] != STEP:
+        if i and t - c[i - 1][0] != step:
             raise BotError("missing or repeated candle at %d" % t)
         if i and not 0.5 < k / c[i - 1][2] < 2:
             raise BotError("impossible price jump at %d" % t)
-    done = [x for x in c if x[0] + STEP <= now]
-    live = [x for x in c if x[0] <= now < x[0] + STEP]
-    if len(done) < SLOW + 1 or now - (done[-1][0] + STEP) > 2 * STEP:
+    done = [x for x in c if x[0] + step <= now]
+    live = [x for x in c if x[0] <= now < x[0] + step]
+    if len(done) < need + 1 or now - (done[-1][0] + step) > 2 * step:
         raise BotError("prices are out of date")
     return done, (live[0] if live else None)
 
 
-def fetch(now, get=get_json, pause=2):
+def fetch(now, get=get_json, pause=2, feeds=None, step=STEP, need=SLOW):
     good, bad = {}, []
-    for name, (url, parse) in FEEDS.items():
+    for name, (url, parse) in (feeds or FEEDS).items():
         for attempt in range(3):
             try:
-                good[name] = check(parse(get(url)), now)
+                good[name] = check(parse(get(url)), now, step, need)
                 break
             except Exception as e:
                 why = "%s: %s" % (name, e if isinstance(e, BotError) else type(e).__name__)
@@ -180,14 +180,14 @@ def dashboard(s, done, live, source, now):
 
 def describe(e):
     if e["side"] == "buy":
-        return "Fake BUY: RM%.2f of Bitcoin at $%s" % (e["rm"], format(e["price"], ",.0f"))
-    return "Fake SELL at $%s (%s): %s RM%.2f" % (format(e["price"], ",.0f"), e["reason"],
+        return "Trend bot, fake BUY: RM%.2f of Bitcoin at $%s" % (e["rm"], format(e["price"], ",.0f"))
+    return "Trend bot, fake SELL at $%s (%s): %s RM%.2f" % (format(e["price"], ",.0f"), e["reason"],
                                                  "profit" if e["profit"] >= 0 else "loss", abs(e["profit"]))
 
 
 def summary(s, price):
     v, h = value(s, price), START * (1 - COST) * price / s["hold_price"]
-    return "Paper bot (fake money)\nBalance: RM%.2f (%+.1f%%)\nJust holding: RM%.2f (%+.1f%%)\nNow: %s\nFinished trades: %d" % (
+    return "Trend bot (fake money)\nBalance: RM%.2f (%+.1f%%)\nJust holding: RM%.2f (%+.1f%%)\nNow: %s\nFinished trades: %d" % (
         v, 100 * (v / START - 1), h, 100 * (h / START - 1), "holding Bitcoin" if s["qty"] else "in cash, waiting", len(s["trades"]))
 
 

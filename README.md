@@ -1,18 +1,19 @@
-# Bitcoin paper-trading bot
+# Bitcoin paper-trading bots
 
-Trades a **fake RM100** using real Bitcoin prices. It has no exchange login and cannot place a real order.
+Two bots each trade a **fake RM100** using real Bitcoin prices: a slow trend bot and a day trader. The project has no exchange login and cannot place a real order.
 
 ## Try it on your PC (about 2 minutes)
 
 1. Install Python 3.9 or newer from python.org if you don't have it.
 2. Double-click `run_on_windows.bat`. The bot runs once and the dashboard opens.
 
-Your PC doesn't need to stay on. Each run catches up on every candle it missed, up to about 80 days.
+Your PC doesn't need to stay on. Each run catches up on every candle it missed, up to about 80 days for the trend bot and
+29 days for the day bot.
 
 ## Run it automatically on GitHub
 
 1. Create a new **public** GitHub repo. Upload everything in this folder, including the `.github` folder.
-   If you tried it on your PC first, leave out `state.json` and `docs/data.js` to start fresh.
+   If you tried it on your PC first, leave out `state.json`, `day_state.json`, `docs/data.js` and `docs/day.js` to start fresh.
 2. Go to **Settings > Pages** and set **Source** to **GitHub Actions**.
 3. Go to **Actions > Paper trading bot > Run workflow**.
 4. When it turns green, your dashboard is at https://pravein2206.github.io/trading-bot/.
@@ -30,7 +31,7 @@ the GitHub version, not both: each one keeps its own account.
 You get a message for each trade, a summary each morning after 8am, and an alert if a run fails.
 Never put the token in a file.
 
-## The rules
+## Trend bot rules
 
 | | |
 |---|---|
@@ -42,7 +43,20 @@ Never put the token in a file.
 
 Decisions use finished candles only. Trades fill at the next candle's opening price.
 
-## What the tests found
+## Day bot rules
+
+| | |
+|---|---|
+| Buy | At 5pm Malaysian time, if Bitcoin is higher than 6 hours earlier |
+| Sell | At 8am the next morning, or if an hourly candle closes 2% or more under the buy price |
+| Size and cost | Same as the trend bot: half the balance, 0.2% per buy and sell |
+
+**It is here for comparison and is expected to lose.** We tested 60 day-trading versions
+(`research/day_all_settings.csv`), and none made money after costs in either period. This one did best on
+2018-2025, where it lost 63.5%. In the last 12 months it lost 32.3% over 182 trades and paid RM29.80 in fees.
+Without fees it would have lost 2.4%.
+
+## What the trend bot tests found
 
 `research/studies_output.txt` has the full results. Tested on 2018 to 25 December 2026.
 
@@ -61,6 +75,7 @@ new test, because adjusting them after each loss makes the results meaningless.
 The bot stops without touching the account if prices are missing, stale or impossible, or if Kraken and Bitstamp
 disagree by more than 2%. The next run catches up.
 
-**Starting again:** delete `state.json` and `docs/data.js`, then run it. This resets the account to RM100.
+**Starting again:** delete `state.json` and `docs/data.js` for the trend bot, or `day_state.json` and `docs/day.js`
+for the day bot, then run it. This resets that account to RM100.
 
 Run the tests with `python -m unittest discover -s tests`.

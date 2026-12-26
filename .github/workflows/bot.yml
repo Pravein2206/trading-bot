@@ -26,11 +26,14 @@ jobs:
           python-version: "3.13"
       - run: python -m unittest discover -s tests
       - run: python bot.py
+      - name: Day trader (a problem here never stops the trend bot)
+        run: python day_bot.py || python bot.py --alert "Day bot - a run failed. Open the Actions tab on GitHub to see why."
       - name: Save the account
         run: |
           git config user.name "paper-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add state.json docs/data.js
+          for f in day_state.json docs/day.js; do if [ -f "$f" ]; then git add "$f"; fi; done
           git diff --cached --quiet || git commit -m "Update paper account"
           git push
       - if: failure()
