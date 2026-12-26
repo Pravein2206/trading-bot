@@ -1,0 +1,15 @@
+{
+ "version": 1,
+ "started": 1798254000,
+ "last": 1798250400,
+ "cash": 100.0,
+ "qty": 0.0,
+ "buy": null,
+ "pending": null,
+ "fees": 0.0,
+ "trades": [],
+ "equity": [],
+ "peak": 100.0,
+ "drop": 0.0,
+ "summary_day": "2026-12-26"
+}
