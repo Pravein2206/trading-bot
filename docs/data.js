@@ -1,1 +1,1 @@
-window.BOT = {"updated": 1798255232, "source": "Kraken", "price": 49432.3, "balance": 100.0, "hold": 98.9343893889076, "fast": 48188.55, "slow": 51118.14599999999, "started": 1798243200, "fees": 0.0, "qty": 0.0, "buy": null, "stop": 0.03, "start": 100.0, "trades": [], "equity": []};
+window.BOT = {"updated": 1798255448, "source": "Kraken", "price": 49407.7, "balance": 100.0, "hold": 98.88515465819576, "fast": 48188.55, "slow": 51118.14599999999, "started": 1798243200, "fees": 0.0, "qty": 0.0, "buy": null, "stop": 0.03, "start": 100.0, "trades": [], "equity": []};
