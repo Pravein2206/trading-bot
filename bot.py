@@ -192,7 +192,7 @@ def summary(s, price):
 
 
 def telegram(text):
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    token, chat = (os.environ.get(k, "").strip() for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"))
     if not token or not chat:
         return False
     try:
@@ -200,7 +200,7 @@ def telegram(text):
         with urllib.request.urlopen("https://api.telegram.org/bot%s/sendMessage" % token, body, timeout=20):
             return True
     except Exception as e:           # never print the address: it contains the token
-        print("Telegram message failed (%s)" % type(e).__name__)
+        print("Telegram message failed (%s %s)" % (type(e).__name__, getattr(e, "code", "")))
         return False
 
 
