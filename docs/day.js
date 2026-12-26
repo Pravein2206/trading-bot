@@ -1,1 +1,1 @@
-window.DAY = {"started": 1798254000, "fees": 0.0, "buy": null, "trades": [], "equity": [], "drop": 0.0, "updated": 1798257215, "price": 49286.9, "balance": 100.0, "stop": 0.02};
+window.DAY = {"started": 1798254000, "fees": 0.0, "buy": null, "trades": [], "equity": [[1798257600, 100.0], [1798272000, 100.0]], "drop": 0.0, "updated": 1798282636, "price": 49328.8, "balance": 100.0, "stop": 0.02};
