@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "started": 1798243200,
+ "last": 1798228800,
+ "cash": 100.0,
+ "qty": 0.0,
+ "buy": null,
+ "pending": null,
+ "day": null,
+ "day_start": 100.0,
+ "fees": 0.0,
+ "hold_price": 49864.8,
+ "trades": [],
+ "equity": [],
+ "summary_day": "2026-12-26"
+}
